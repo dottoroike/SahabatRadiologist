@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0284c7" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link id="pwaManifest" rel="manifest" href="" />
+  <title>SobatRadiologist — Teman bekerja setiap saat</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    :root {
+      --bg-grad: radial-gradient(circle at 15% 15%, #e0f2fe 0%, #f1f5f9 45%, #ede9fe 100%);
+      --glass-bg: rgba(255, 255, 255, 0.72);
+      --glass-border: rgba(255, 255, 255, 0.85);
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --card-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.12);
+    }
+    body.dark {
+      --bg-grad: radial-gradient(circle at 20% 10%, #0f172a 0%, #090d16 55%, #111827 100%);
+      --glass-bg: rgba(15, 23, 42, 0.72);
+      --glass-border: rgba(148, 163, 184, 0.18);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --card-shadow: 0 12px 32px -10px rgba(0, 0, 0, 0.55);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-grad);
+      color: var(--text-main);
+      min-height: 100vh;
+      margin: 0;
+      padding-bottom: 28px;
+    }
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--card-shadow);
+    }
+    body.dark .text-slate-900, body.dark .text-slate-800 { color: #f1f5f9 !important; }
+    body.dark .text-slate-700, body.dark .text-slate-600 { color: #cbd5e1 !important; }
+    body.dark .text-slate-500 { color: #94a3b8 !important; }
+    body.dark .bg-white\/80, body.dark .bg-white\/90, body.dark .bg-white {
+      background-color: rgba(30, 41, 59, 0.85) !important;
+      color: #f1f5f9 !important;
+      border-color: rgba(148, 163, 184, 0.25) !important;
+    }
+    body.dark .seg-active {
+      background: #1e293b !important;
+      color: #38bdf8 !important;
+    }
+    canvas {
+      touch-action: none;
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+<body class="transition-colors duration-300">
+  <div class="max-w-lg mx-auto px-3 pt-3 space-y-2.5">
+
+    <!-- Header -->
+    <header class="glass rounded-3xl px-4 py-3 flex items-center justify-between gap-2">
+      <div>
+        <h1 class="text-sm font-extrabold tracking-tight bg-gradient-to-r from-sky-600 to-indigo-600 bg-clip-text text-transparent">
+          SobatRadiologist
+        </h1>
+        <p class="text-[11px] text-slate-500 font-medium">Teman bekerja setiap hari</p>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-sky-500/15 text-sky-600 border border-sky-500/25">
+          Apple Glass
+        </span>
+        <button id="btnThemeToggle" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/80 hover:bg-white text-slate-700 border border-slate-200/80 shadow-sm transition">
+          🌙 Dark
+        </button>
+      </div>
+    </header>
+
+    <!-- Sumber Foto -->
+    <div class="glass rounded-2xl p-2 flex items-center gap-2">
+      <label class="flex-1 cursor-pointer text-center py-2.5 px-3 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-600 hover:to-indigo-600 text-white text-xs font-bold shadow-sm transition active:scale-[0.98]">
+        📂 WA / Telegram / Galeri
+        <input id="fileGallery" type="file" accept="image/*" class="hidden" />
+      </label>
+      <label class="cursor-pointer text-center py-2.5 px-3 rounded-xl bg-white/80 hover:bg-white text-slate-800 border border-slate-200/80 text-xs font-bold shadow-sm transition active:scale-[0.98]">
+        📷 Kamera
+        <input id="fileCamera" type="file" accept="image/*" capture="environment" class="hidden" />
+      </label>
+    </div>
+
+    <!-- Segmented Control Mode -->
+    <div class="glass rounded-2xl p-1 grid grid-cols-3 gap-1">
+      <button data-mode="ctr" class="mode-btn seg-active py-2 rounded-xl text-xs font-bold bg-white shadow-sm text-sky-600 transition">
+        CTR
+      </button>
+      <button data-mode="ratio" class="mode-btn py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition">
+        Rasio / Sudut
+      </button>
+      <button data-mode="effusion" class="mode-btn py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition">
+        Efusi Pleura
+      </button>
+    </div>
+
+    <!-- Panel Kalibrasi Skala -->
+    <div class="glass rounded-2xl px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+      <button id="btnCalibToggle" class="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 border border-amber-500/30 text-[11px] font-bold transition">
+        📏 Kalibrasi Skala
+      </button>
+      <div id="calibInfo" class="text-[11px] font-semibold text-slate-500 flex-1 text-center">
+        Belum terkalibrasi (px)
+      </div>
+      <button id="btnCalibClear" class="px-2.5 py-1 rounded-xl bg-white/80 hover:bg-white text-slate-600 border border-slate-200/80 text-[11px] font-semibold transition hidden">
+        Hapus
+      </button>
+      <div id="calibInputRow" class="w-full flex items-center gap-2 pt-1 hidden">
+        <span class="text-[11px] text-slate-600 font-medium">Panjang garis kuning:</span>
+        <input id="calibMmInput" type="number" step="1" min="1" value="100" class="w-20 rounded-xl bg-white/90 border border-amber-300 px-2 py-1 text-xs font-bold text-slate-800 text-center" />
+        <span class="text-[11px] text-slate-600 font-semibold">mm</span>
+        <button id="btnCalibSave" class="ml-auto px-3 py-1 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-bold shadow-sm transition">
+          Simpan Skala
+        </button>
+      </div>
+    </div>
+
+    <!-- Kanvas Gambar X-Ray -->
+    <div class="glass rounded-3xl p-2 space-y-2">
+      <div id="canvasWrap" class="relative w-full h-[360px] rounded-2xl overflow-hidden bg-slate-950/95 flex items-center justify-center">
+        <canvas id="canvas"></canvas>
+        <div id="emptyPrompt" class="absolute inset-0 flex flex-col items-center justify-center text-center px-6 pointer-events-none">
+          <div class="text-4xl mb-2">🩻</div>
+          <p class="text-xs font-semibold text-slate-200">Pilih foto X-Ray dari WA / Telegram / Galeri</p>
+          <p class="text-[11px] text-slate-400 mt-1">Atau tekan Ctrl+V untuk menempel gambar langsung</p>
+        </div>
+      </div>
+
+      <!-- Baris Zoom -->
+      <div class="flex items-center justify-between px-1">
+        <span class="text-[10px] text-slate-500 font-medium">Cubit 2 jari / seret area kosong untuk pan</span>
+        <div class="flex items-center gap-1">
+          <button id="btnZoomOut" class="w-7 h-7 rounded-xl bg-white/80 hover:bg-white text-slate-800 font-bold text-sm border border-slate-200/80 shadow-sm">−</button>
+          <span id="lblZoom" class="text-[11px] font-bold text-slate-600 w-9 text-center">1.0×</span>
+          <button id="btnZoomIn" class="w-7 h-7 rounded-xl bg-white/80 hover:bg-white text-slate-800 font-bold text-sm border border-slate-200/80 shadow-sm">+</button>
+          <button id="btnZoomReset" class="px-2 h-7 rounded-xl bg-white/80 hover:bg-white text-slate-700 font-bold text-[10px] border border-slate-200/80 shadow-sm">1×</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel Pilihan Rasio / Sudut / Area / Polyline -->
+    <div id="ratioPanel" class="glass rounded-2xl p-3 space-y-2 hidden">
+      <select id="ratioSelect" class="w-full rounded-xl bg-white/90 border border-slate-200 px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500">
+        <option value="evans">Evans Index (Hidrosefalus)</option>
+        <option value="meyerding">Meyerding (Spondylolisthesis)</option>
+        <option value="genant">Genant (Kompresi Vertebra)</option>
+        <option value="insall">Insall-Salvati (Patela)</option>
+        <option value="torg">Torg-Pavlov (Stenosis Servikal)</option>
+        <option value="icd_itd">ICD/ITD (Risiko Herniasi Unkal 2025)</option>
+        <option value="ptx_light">Pneumotoraks (Light Index % — X-Ray)</option>
+        <option value="lung_hw">Rasio Tinggi/Lebar Paru (Emfisema / Hiperinflasi)</option>
+        <option value="cobb">Cobb Angle (Skoliosis / Kifosis — °)</option>
+        <option value="angle">Sudut Umum (2-Garis — °)</option>
+        <option value="bohler">Böhler Angle (Kalkaneus — °)</option>
+        <option value="gissane">Gissane Angle (Kalkaneus — °)</option>
+        <option value="hva">Hallux Valgus Angle (HVA — °)</option>
+        <option value="ima">Intermetatarsal Angle (IMA — °)</option>
+        <option value="cervical">Cervical Lordosis / Ferguson Angle (°)</option>
+        <option value="acetabular">Acetabular Index / Pelvic Tilt (°)</option>
+        <option value="circle">Lingkaran (Diameter &amp; Luas — cm²)</option>
+        <option value="ellipse">Elips (Sumbu &amp; Luas — cm²)</option>
+        <option value="area">Freehand Area / Polygon (cm²)</option>
+        <option value="polyline">Penggaris Belok (Polyline / Lengkung)</option>
+      </select>
+      <p id="ratioGuide" class="text-[11px] text-slate-500 leading-snug"></p>
+      <div id="polylineControls" class="flex items-center gap-2 hidden pt-1">
+        <button id="btnPolyAdd" class="flex-1 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-700 border border-sky-500/30 text-[11px] font-bold">
+          + Tambah Titik
+        </button>
+        <button id="btnPolyDel" class="px-3 py-1.5 rounded-xl bg-white/80 hover:bg-white text-slate-600 border border-slate-200/80 text-[11px] font-bold">
+          − Hapus
+        </button>
+      </div>
+    </div>
+
+    <!-- Panel Kalkulator & Penggaris Efusi Pleura -->
+    <div id="effusionPanel" class="glass rounded-2xl p-3 space-y-2 hidden">
+      <p class="text-xs font-bold text-slate-800">Estimasi Volume Efusi Pleura (Foto Toraks Tegak)</p>
+      <div class="grid grid-cols-3 gap-2">
+        <label class="space-y-1">
+          <span class="text-[10px] font-semibold text-blue-600 block">Meniskus (cm)</span>
+          <input id="effMen" type="number" step="0.1" min="0" value="4.0" class="w-full rounded-xl bg-white/90 border border-blue-200 px-2.5 py-1.5 text-xs font-bold text-slate-800" />
+        </label>
+        <label class="space-y-1">
+          <span class="text-[10px] font-semibold text-emerald-600 block">Lebar Basal (cm)</span>
+          <input id="effBasal" type="number" step="0.1" min="0" value="8.0" class="w-full rounded-xl bg-white/90 border border-emerald-200 px-2.5 py-1.5 text-xs font-bold text-slate-800" />
+        </label>
+        <label class="space-y-1">
+          <span class="text-[10px] font-semibold text-amber-600 block">Iga–Diaf (cm)</span>
+          <input id="effGap" type="number" step="0.1" min="0" value="3.0" class="w-full rounded-xl bg-white/90 border border-amber-200 px-2.5 py-1.5 text-xs font-bold text-slate-800" />
+        </label>
+      </div>
+      <p class="text-[10px] text-slate-500 leading-snug">
+        Geser penggaris berwarna langsung di foto X-Ray (Biru: Meniskus, Hijau: Basal, Oranye: Iga–Diaf). Otomatis terisi dalam cm bila sudah dikalibrasi.
+      </p>
+    </div>
+
+    <!-- Kontrol Image Adjustment & Label Anotasi -->
+    <div class="glass rounded-2xl p-2.5 space-y-2">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button id="btnInvert" class="px-2.5 py-1 rounded-xl bg-white/80 hover:bg-white text-[11px] font-bold text-slate-700 border border-slate-200/80 shadow-sm transition">
+          ◐ Invert
+        </button>
+        <button id="btnRotate" class="px-2.5 py-1 rounded-xl bg-white/80 hover:bg-white text-[11px] font-bold text-slate-700 border border-slate-200/80 shadow-sm transition">
+          ↻ 90°
+        </button>
+        <button id="btnFlip" class="px-2.5 py-1 rounded-xl bg-white/80 hover:bg-white text-[11px] font-bold text-slate-700 border border-slate-200/80 shadow-sm transition">
+          ⇄ Flip
+        </button>
+        <button id="btnFilterReset" class="px-2 py-1 rounded-xl bg-white/80 hover:bg-white text-[10px] font-semibold text-slate-500 border border-slate-200/80 transition">
+          Reset
+        </button>
+        <button id="btnNoteMode" class="ml-auto px-2.5 py-1 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-700 border border-indigo-500/30 text-[11px] font-bold transition">
+          🏷️ Label
+        </button>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5 pt-0.5">
+        <label class="text-[10px] font-semibold text-slate-600 flex items-center gap-1.5">
+          <span>☀</span>
+          <input id="rngBright" type="range" min="40" max="200" value="100" class="w-full accent-sky-500" />
+        </label>
+        <label class="text-[10px] font-semibold text-slate-600 flex items-center gap-1.5">
+          <span>◑</span>
+          <input id="rngContrast" type="range" min="50" max="250" value="100" class="w-full accent-indigo-500" />
+        </label>
+      </div>
+      <div id="notePanel" class="flex items-center gap-1.5 pt-1">
+        <input id="noteTextInput" type="text" placeholder="Teks label (mis: Fraktur, Efusi)" value="Lesi" class="flex-1 min-w-0 rounded-xl bg-white/90 border border-indigo-200 px-2.5 py-1 text-[11px] font-semibold text-slate-800" />
+        <button id="btnNoteUndo" class="shrink-0 px-2.5 py-1 rounded-xl bg-white/80 hover:bg-white text-[10px] font-semibold text-slate-600 border border-slate-200">
+          Undo
+        </button>
+        <button id="btnNoteClear" class="shrink-0 px-2.5 py-1 rounded-xl bg-white/80 hover:bg-white text-[10px] font-semibold text-rose-600 border border-rose-200">
+          Hapus
+        </button>
+      </div>
+    </div>
+
+    <!-- Hasil & Ekspor -->
+    <div class="glass rounded-3xl p-3.5 space-y-2.5">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <p id="resultMain" class="text-lg font-extrabold tracking-tight text-slate-900">CTR: —</p>
+          <p id="resultSub" class="text-[11px] text-slate-500 mt-0.5">Muat foto X-Ray untuk mulai mengukur.</p>
+        </div>
+        <button id="btnResetPts" class="px-3 py-1.5 rounded-xl bg-white/80 hover:bg-white text-[11px] font-bold text-slate-700 border border-slate-200/80 shadow-sm">
+          Reset
+        </button>
+      </div>
+      <button id="btnCopyRis" class="w-full py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-md transition active:scale-[0.98]">
+        📋 Salin Hasil ke Clipboard (WA / RIS)
+      </button>
+      <button id="btnSavePng" class="w-full py-2.5 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-600 hover:to-indigo-600 text-white text-xs font-bold shadow-md transition active:scale-[0.98]">
+        📸 Simpan / Bagikan Foto Beranotasi (PNG)
+      </button>
+      <p id="toastMsg" class="text-[11px] text-emerald-600 font-semibold text-center hidden">Tersalin ke clipboard!</p>
+    </div>
+
+  </div>
+
+  <script>
+    const RATIO_GUIDES = {
+      evans: "Garis A (Oranye): Lebar maks kornu anterior ventrikel • Garis B (Hijau): Diameter interna biparietal",
+      meyerding: "Garis A (Oranye): Pergeseran korpus atas • Garis B (Hijau): Panjang endplate korpus bawah",
+      genant: "Garis A (Oranye): Tinggi korpus kolaps • Garis B (Hijau): Tinggi korpus normal/posterior",
+      insall: "Garis A (Oranye): Panjang tendon patela (LT) • Garis B (Hijau): Panjang diagonal patela (LP)",
+      torg: "Garis A (Oranye): Diameter sagital kanalis spinalis • Garis B (Hijau): Lebar AP korpus vertebra",
+      icd_itd: "Garis A (Oranye): Inter-Clinoidal Distance • Garis B (Hijau): Inter-Tentorial Distance (>1.2 risiko unkal)",
+      ptx_light: "Garis A (Oranye): Diameter paru yang kolaps • Garis B (Hijau): Diameter dalam hemitoraks",
+      lung_hw: "Garis A (Oranye): Tinggi Paru (apeks → diafragma kanan) • Garis B (Hijau): Lebar interna toraks (>1.0 mendukung emfisema)",
+      cobb: "Garis A (Oranye): Endplate atas vertebra paling miring • Garis B (Hijau): Endplate bawah vertebra paling miring",
+      angle: "Garis A (Oranye): Sumbu/korteks pertama • Garis B (Hijau): Sumbu/korteks kedua",
+      bohler: "Garis A (Oranye): Tuberositas posterior → faset posterior • Garis B (Hijau): Faset posterior → prosesus anterior (Normal 20–40°)",
+      gissane: "Garis A (Oranye): Kemiringan posterior talus • Garis B (Hijau): Kemiringan anterior kalkaneus (Normal 120–145°)",
+      hva: "Garis A (Oranye): Aksis falangs proksimal ibu jari • Garis B (Hijau): Aksis metatarsal I (Normal <15°)",
+      ima: "Garis A (Oranye): Aksis metatarsal I • Garis B (Hijau): Aksis metatarsal II (Normal <9°)",
+      cervical: "Garis A (Oranye): Endplate posterior C2 / L5 • Garis B (Hijau): Endplate posterior C7 / garis horizontal S1",
+      acetabular: "Garis A (Oranye): Garis Hilgenreiner (horizontal) • Garis B (Hijau): Atap asetabulum",
+      circle: "Geser Titik Pusat & Titik Tepi (radius) untuk membuat lingkaran dan menghitung diameter serta luas area.",
+      ellipse: "Geser Titik Pusat, Titik Sumbu Panjang (a), dan Titik Sumbu Pendek (b) untuk membentuk elips.",
+      area: "Geser titik membentuk bidang tertutup (polygon) untuk menghitung luas area lesi/efusi (cm² jika terkalibrasi).",
+      polyline: "Geser titik berurutan mengikuti lengkungan/belokan. Ketuk '+ Tambah Titik' bila perlu lebih banyak belokan."
+    };
+
+    // Referensi DOM
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+    const canvasWrap = document.getElementById("canvasWrap");
+    const emptyPrompt = document.getElementById("emptyPrompt");
+    const fileGallery = document.getElementById("fileGallery");
+    const fileCamera = document.getElementById("fileCamera");
+    const modeBtns = document.querySelectorAll(".mode-btn");
+    const ratioPanel = document.getElementById("ratioPanel");
+    const ratioSelect = document.getElementById("ratioSelect");
+    const ratioGuide = document.getElementById("ratioGuide");
+    const polylineControls = document.getElementById("polylineControls");
+    const btnPolyAdd = document.getElementById("btnPolyAdd");
+    const btnPolyDel = document.getElementById("btnPolyDel");
+    const effusionPanel = document.getElementById("effusionPanel");
+    const effMen = document.getElementById("effMen");
+    const effBasal = document.getElementById("effBasal");
+    const effGap = document.getElementById("effGap");
+    const resultMain = document.getElementById("resultMain");
+    const resultSub = document.getElementById("resultSub");
+    const btnResetPts = document.getElementById("btnResetPts");
+    const btnCopyRis = document.getElementById("btnCopyRis");
+    const btnSavePng = document.getElementById("btnSavePng");
+    const toastMsg = document.getElementById("toastMsg");
+    const btnThemeToggle = document.getElementById("btnThemeToggle");
+    const btnZoomIn = document.getElementById("btnZoomIn");
+    const btnZoomOut = document.getElementById("btnZoomOut");
+    const btnZoomReset = document.getElementById("btnZoomReset");
+    const lblZoom = document.getElementById("lblZoom");
+    const btnCalibToggle = document.getElementById("btnCalibToggle");
+    const btnCalibClear = document.getElementById("btnCalibClear");
+    const calibInfo = document.getElementById("calibInfo");
+    const calibInputRow = document.getElementById("calibInputRow");
+    const calibMmInput = document.getElementById("calibMmInput");
+    const btnCalibSave = document.getElementById("btnCalibSave");
+    const btnInvert = document.getElementById("btnInvert");
+    const btnRotate = document.getElementById("btnRotate");
+    const btnFlip = document.getElementById("btnFlip");
+    const btnFilterReset = document.getElementById("btnFilterReset");
+    const rngBright = document.getElementById("rngBright");
+    const rngContrast = document.getElementById("rngContrast");
+    const btnNoteMode = document.getElementById("btnNoteMode");
+    const notePanel = document.getElementById("notePanel");
+    const noteTextInput = document.getElementById("noteTextInput");
+    const btnNoteUndo = document.getElementById("btnNoteUndo");
+    const btnNoteClear = document.getElementById("btnNoteClear");
+
+    // Inisialisasi PWA Manifest
+    try {
+      const pwaIcon = "data:image/svg+xml," + encodeURIComponent(
+        "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='40' fill='#0284c7'/><text x='50%' y='56%' dominant-baseline='middle' text-anchor='middle' font-size='100' fill='white'>🩻</text></svg>"
+      );
+      const manifestObj = {
+        name: "SobatRadiologist",
+        short_name: "SobatRad",
+        description: "Teman bekerja setiap hari",
+        start_url: ".",
+        display: "standalone",
+        background_color: "#f5f7fb",
+        theme_color: "#0284c7",
+        icons: [{ src: pwaIcon, sizes: "192x192", type: "image/svg+xml" }]
+      };
+      const mBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+      document.getElementById("pwaManifest").href = URL.createObjectURL(mBlob);
+    } catch (e) {}
+
+    // State Aplikasi
+    let img = null;
+    let drawRect = { x: 0, y: 0, w: 0, h: 0 };
+    let mode = "ctr"; // "ctr" | "ratio" | "effusion"
+    let activeKey = null;
+    let lastRisText = "";
+
+    // Zoom & Pan
+    let zoom = 1.0;
+    let panX = 0;
+    let panY = 0;
+    let isPanning = false;
+    let panStart = { x: 0, y: 0 };
+    const activePointers = new Map();
+    let pinchStartDist = 0;
+    let pinchStartZoom = 1.0;
+
+    // Filter, Orientasi, Anotasi Label, Loupe
+    let brightness = 100;
+    let contrast = 100;
+    let isInverted = false;
+    let rotationDeg = 0;
+    let flipH = false;
+    let isNoteMode = false;
+    let noteLabels = [];
+    let loupePos = null;
+
+    // Kalibrasi Skala
+    let isCalibrating = false;
+    let mmPerPx = null;
+    let calibPts = [
+      { x: 0.15, y: 0.85 },
+      { x: 0.35, y: 0.85 }
+    ];
+
+    // Titik Ukur (ternormalisasi 0..1 terhadap gambar)
+    let ctrPts = {};
+    let ratioPts = [];
+    let polyPts = [];
+    let circlePts = [];
+    let ellipsePts = [];
+    let effPts = {};
+
+    function resetDefaultPoints() {
+      ctrPts = {
+        TL: { x: 0.22, y: 0.68, color: "#22d3ee" },
+        TR: { x: 0.78, y: 0.68, color: "#22d3ee" },
+        HR: { x: 0.39, y: 0.57, color: "#fb7185" },
+        HL: { x: 0.65, y: 0.63, color: "#fb7185" },
+        MID: { x: 0.50, y: 0.60, color: "#ffffff" }
+      };
+      ratioPts = [
+        { x: 0.30, y: 0.40, color: "#f59e0b" },
+        { x: 0.70, y: 0.40, color: "#f59e0b" },
+        { x: 0.25, y: 0.60, color: "#10b981" },
+        { x: 0.75, y: 0.60, color: "#10b981" }
+      ];
+      polyPts = [
+        { x: 0.28, y: 0.35 },
+        { x: 0.42, y: 0.28 },
+        { x: 0.58, y: 0.34 },
+        { x: 0.66, y: 0.52 },
+        { x: 0.50, y: 0.66 }
+      ];
+      circlePts = [
+        { x: 0.50, y: 0.50, color: "#38bdf8" }, // pusat
+        { x: 0.64, y: 0.50, color: "#0ea5e9" }  // tepi (radius)
+      ];
+      ellipsePts = [
+        { x: 0.50, y: 0.50, color: "#14b8a6" }, // pusat
+        { x: 0.68, y: 0.50, color: "#f59e0b" }, // sumbu panjang (a)
+        { x: 0.50, y: 0.38, color: "#10b981" }  // sumbu pendek (b)
+      ];
+      effPts = {
+        M1: { x: 0.76, y: 0.55, color: "#3b82f6" },
+        M2: { x: 0.76, y: 0.75, color: "#3b82f6" },
+        B1: { x: 0.54, y: 0.77, color: "#10b981" },
+        B2: { x: 0.78, y: 0.77, color: "#10b981" },
+        G1: { x: 0.68, y: 0.67, color: "#f59e0b" },
+        G2: { x: 0.68, y: 0.79, color: "#f59e0b" }
+      };
+    }
+    resetDefaultPoints();
+
+    // Ukuran kanvas responsif
+    function resizeCanvas() {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvasWrap.getBoundingClientRect();
+      canvas.width = Math.max(100, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(100, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      render();
+    }
+    window.addEventListener("resize", resizeCanvas);
+
+    // Muat Gambar
+    function loadImageFromFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const im = new Image();
+        im.onload = () => {
+          img = im;
+          zoom = 1.0;
+          panX = 0;
+          panY = 0;
+          emptyPrompt.classList.add("hidden");
+          resizeCanvas();
+          calculate();
+        };
+        im.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    fileGallery.addEventListener("change", (e) => loadImageFromFile(e.target.files[0]));
+    fileCamera.addEventListener("change", (e) => loadImageFromFile(e.target.files[0]));
+    window.addEventListener("paste", (e) => {
+      const items = (e.clipboardData || {}).items || [];
+      for (const it of items) {
+        if (it.type && it.type.startsWith("image/")) {
+          loadImageFromFile(it.getAsFile());
+          break;
+        }
+      }
+    });
+
+    // Tema Apple Light / Dark
+    btnThemeToggle.addEventListener("click", () => {
+      const isDark = document.body.classList.toggle("dark");
+      btnThemeToggle.textContent = isDark ? "☀ Light" : "🌙 Dark";
+      try { localStorage.setItem("rad_mobile_theme", isDark ? "dark" : "light"); } catch (e) {}
+    });
+    try {
+      if (localStorage.getItem("rad_mobile_theme") === "dark") {
+        document.body.classList.add("dark");
+        btnThemeToggle.textContent = "☀ Light";
+      }
+    } catch (e) {}
+
+    // Mode Tabs
+    function setMode(newMode) {
+      mode = newMode;
+      modeBtns.forEach((b) => {
+        const active = b.dataset.mode === mode;
+        b.classList.toggle("seg-active", active);
+        b.classList.toggle("bg-white", active);
+        b.classList.toggle("shadow-sm", active);
+        b.classList.toggle("text-sky-600", active);
+        b.classList.toggle("text-slate-600", !active);
+      });
+      ratioPanel.classList.toggle("hidden", mode !== "ratio");
+      effusionPanel.classList.toggle("hidden", mode !== "effusion");
+      if (mode === "ratio") {
+        ratioGuide.textContent = RATIO_GUIDES[ratioSelect.value] || "";
+        polylineControls.classList.toggle("hidden", ratioSelect.value !== "polyline" && ratioSelect.value !== "area");
+      }
+      render();
+      calculate();
+    }
+    modeBtns.forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
+    ratioSelect.addEventListener("change", () => {
+      ratioGuide.textContent = RATIO_GUIDES[ratioSelect.value] || "";
+      polylineControls.classList.toggle("hidden", ratioSelect.value !== "polyline" && ratioSelect.value !== "area");
+      calculate();
+      render();
+    });
+
+    btnPolyAdd.addEventListener("click", () => {
+      const last = polyPts[polyPts.length - 1] || { x: 0.5, y: 0.5 };
+      polyPts.push({ x: Math.min(0.95, last.x + 0.06), y: Math.min(0.95, last.y + 0.05) });
+      calculate();
+      render();
+    });
+    btnPolyDel.addEventListener("click", () => {
+      if (polyPts.length > 2) {
+        polyPts.pop();
+        calculate();
+        render();
+      }
+    });
+
+    // Kalibrasi Skala
+    btnCalibToggle.addEventListener("click", () => {
+      isCalibrating = !isCalibrating;
+      calibInputRow.classList.toggle("hidden", !isCalibrating);
+      btnCalibToggle.textContent = isCalibrating ? "✓ Sedang Kalibrasi" : "📏 Kalibrasi Skala";
+      render();
+    });
+    btnCalibSave.addEventListener("click", () => {
+      if (!img) return;
+      const realMm = parseFloat(calibMmInput.value) || 100;
+      const dx = (calibPts[1].x - calibPts[0].x) * img.width;
+      const dy = (calibPts[1].y - calibPts[0].y) * img.height;
+      const distPx = Math.hypot(dx, dy);
+      if (distPx > 2) {
+        mmPerPx = realMm / distPx;
+        calibInfo.textContent = `Terkalibrasi: ${mmPerPx.toFixed(3)} mm/px`;
+        calibInfo.className = "text-[11px] font-bold text-emerald-600 flex-1 text-center";
+        btnCalibClear.classList.remove("hidden");
+      }
+      isCalibrating = false;
+      calibInputRow.classList.add("hidden");
+      btnCalibToggle.textContent = "📏 Kalibrasi Skala";
+      calculate();
+      render();
+    });
+    btnCalibClear.addEventListener("click", () => {
+      mmPerPx = null;
+      calibInfo.textContent = "Belum terkalibrasi (px)";
+      calibInfo.className = "text-[11px] font-semibold text-slate-500 flex-1 text-center";
+      btnCalibClear.classList.add("hidden");
+      calculate();
+      render();
+    });
+
+    // Kontrol Zoom
+    btnZoomIn.addEventListener("click", () => { zoom = Math.min(5, zoom + 0.5); render(); });
+    btnZoomOut.addEventListener("click", () => { zoom = Math.max(1, zoom - 0.5); if (zoom === 1) { panX = 0; panY = 0; } render(); });
+    btnZoomReset.addEventListener("click", () => { zoom = 1; panX = 0; panY = 0; render(); });
+
+    // Kontrol Filter & Orientasi
+    rngBright.addEventListener("input", () => { brightness = parseInt(rngBright.value, 10) || 100; render(); });
+    rngContrast.addEventListener("input", () => { contrast = parseInt(rngContrast.value, 10) || 100; render(); });
+    btnInvert.addEventListener("click", () => {
+      isInverted = !isInverted;
+      btnInvert.classList.toggle("bg-sky-600", isInverted);
+      btnInvert.classList.toggle("text-white", isInverted);
+      render();
+    });
+    btnRotate.addEventListener("click", () => { rotationDeg = (rotationDeg + 90) % 360; render(); });
+    btnFlip.addEventListener("click", () => {
+      flipH = !flipH;
+      btnFlip.classList.toggle("bg-sky-600", flipH);
+      btnFlip.classList.toggle("text-white", flipH);
+      render();
+    });
+    btnFilterReset.addEventListener("click", () => {
+      brightness = 100; contrast = 100; isInverted = false; rotationDeg = 0; flipH = false;
+      rngBright.value = "100"; rngContrast.value = "100";
+      btnInvert.classList.remove("bg-sky-600", "text-white");
+      btnFlip.classList.remove("bg-sky-600", "text-white");
+      render();
+    });
+
+    // Kontrol Anotasi Label
+    btnNoteMode.addEventListener("click", () => {
+      isNoteMode = !isNoteMode;
+      btnNoteMode.textContent = isNoteMode ? "✓ Tap Foto" : "🏷️ Label";
+      btnNoteMode.classList.toggle("bg-indigo-600", isNoteMode);
+      btnNoteMode.classList.toggle("text-white", isNoteMode);
+    });
+    btnNoteUndo.addEventListener("click", () => { noteLabels.pop(); render(); });
+    btnNoteClear.addEventListener("click", () => { noteLabels = []; render(); });
+
+    // Input Manual Efusi
+    [effMen, effBasal, effGap].forEach((el) => el.addEventListener("input", calculate));
+
+    // Reset Titik
+    btnResetPts.addEventListener("click", () => {
+      resetDefaultPoints();
+      noteLabels = [];
+      calculate();
+      render();
+    });
+
+    // Helper Koordinat
+    function toCanvas(pt) {
+      return {
+        x: drawRect.x + pt.x * drawRect.w,
+        y: drawRect.y + pt.y * drawRect.h
+      };
+    }
+    function toNorm(cx, cy) {
+      return {
+        x: Math.min(1, Math.max(0, (cx - drawRect.x) / Math.max(1, drawRect.w))),
+        y: Math.min(1, Math.max(0, (cy - drawRect.y) / Math.max(1, drawRect.h)))
+      };
+    }
+    function getCanvasPos(e) {
+      const r = canvas.getBoundingClientRect();
+      return { x: e.clientX - r.left, y: e.clientY - r.top };
+    }
+
+    function drawTransformedImage(targetCtx, rect) {
+      if (!img) return;
+      targetCtx.save();
+      targetCtx.filter = `brightness(${brightness}%) contrast(${contrast}%) ${isInverted ? "invert(1)" : ""}`.trim();
+      const cx = rect.x + rect.w / 2;
+      const cy = rect.y + rect.h / 2;
+      targetCtx.translate(cx, cy);
+      targetCtx.rotate((rotationDeg * Math.PI) / 180);
+      targetCtx.scale(flipH ? -1 : 1, 1);
+      const isRot90 = rotationDeg % 180 !== 0;
+      const rw = isRot90 ? rect.h : rect.w;
+      const rh = isRot90 ? rect.w : rect.h;
+      targetCtx.drawImage(img, -rw / 2, -rh / 2, rw, rh);
+      targetCtx.restore();
+    }
+
+    function drawHandle(pt) {
+      const p = toCanvas(pt);
+      ctx.save();
+      ctx.strokeStyle = pt.color || "#38bdf8";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(p.x - 5, p.y); ctx.lineTo(p.x + 5, p.y);
+      ctx.moveTo(p.x, p.y - 5); ctx.lineTo(p.x, p.y + 5);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function render() {
+      const cw = canvasWrap.clientWidth;
+      const ch = canvasWrap.clientHeight;
+      ctx.clearRect(0, 0, cw, ch);
+      if (!img) return;
+
+      const scale = Math.min(cw / img.width, ch / img.height);
+      const dw = img.width * scale * zoom;
+      const dh = img.height * scale * zoom;
+      drawRect = {
+        x: (cw - dw) / 2 + panX,
+        y: (ch - dh) / 2 + panY,
+        w: dw,
+        h: dh
+      };
+      drawTransformedImage(ctx, drawRect);
+      lblZoom.textContent = `${zoom.toFixed(1)}×`;
+
+      if (mode === "ctr") {
+        const tl = toCanvas(ctrPts.TL);
+        const tr = toCanvas(ctrPts.TR);
+        const hr = toCanvas(ctrPts.HR);
+        const hl = toCanvas(ctrPts.HL);
+        const mid = toCanvas(ctrPts.MID);
+
+        ctx.save();
+        ctx.strokeStyle = "rgba(255,255,255,0.65)";
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(mid.x, Math.max(drawRect.y, tl.y - 160));
+        ctx.lineTo(mid.x, Math.min(drawRect.y + drawRect.h, tl.y + 90));
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.save();
+        ctx.strokeStyle = "#22d3ee";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(tl.x, tl.y); ctx.lineTo(tr.x, tl.y);
+        ctx.stroke();
+
+        ctx.strokeStyle = "#fb7185";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(hr.x, hr.y); ctx.lineTo(mid.x, hr.y);
+        ctx.moveTo(mid.x, hl.y); ctx.lineTo(hl.x, hl.y);
+        ctx.stroke();
+        ctx.restore();
+
+        Object.values(ctrPts).forEach(drawHandle);
+      } else if (mode === "ratio") {
+        if (ratioSelect.value === "circle") {
+          const c = toCanvas(circlePts[0]);
+          const e = toCanvas(circlePts[1]);
+          const r = Math.hypot(e.x - c.x, e.y - c.y);
+          ctx.save();
+          ctx.strokeStyle = "#38bdf8";
+          ctx.fillStyle = "rgba(56, 189, 248, 0.18)";
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.arc(c.x, c.y, r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(c.x, c.y);
+          ctx.lineTo(e.x, e.y);
+          ctx.stroke();
+          ctx.restore();
+          circlePts.forEach(drawHandle);
+        } else if (ratioSelect.value === "ellipse") {
+          const c = toCanvas(ellipsePts[0]);
+          const pa = toCanvas(ellipsePts[1]);
+          const pb = toCanvas(ellipsePts[2]);
+          const rx = Math.max(2, Math.hypot(pa.x - c.x, pa.y - c.y));
+          const ry = Math.max(2, Math.hypot(pb.x - c.x, pb.y - c.y));
+          const rot = Math.atan2(pa.y - c.y, pa.x - c.x);
+          ctx.save();
+          ctx.strokeStyle = "#14b8a6";
+          ctx.fillStyle = "rgba(20, 184, 166, 0.18)";
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.ellipse(c.x, c.y, rx, ry, rot, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.setLineDash([4, 4]);
+          ctx.strokeStyle = "#f59e0b";
+          ctx.beginPath(); ctx.moveTo(c.x, c.y); ctx.lineTo(pa.x, pa.y); ctx.stroke();
+          ctx.strokeStyle = "#10b981";
+          ctx.beginPath(); ctx.moveTo(c.x, c.y); ctx.lineTo(pb.x, pb.y); ctx.stroke();
+          ctx.restore();
+          ellipsePts.forEach(drawHandle);
+        } else if (ratioSelect.value === "polyline" || ratioSelect.value === "area") {
+          const cPts = polyPts.map(toCanvas);
+          ctx.save();
+          ctx.strokeStyle = ratioSelect.value === "area" ? "#a855f7" : "#38bdf8";
+          ctx.fillStyle = "rgba(168, 85, 247, 0.22)";
+          ctx.lineWidth = 2.6;
+          ctx.lineJoin = "round";
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          cPts.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+          if (ratioSelect.value === "area" && cPts.length >= 3) {
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.stroke();
+          ctx.restore();
+          polyPts.forEach((p) => drawHandle({ x: p.x, y: p.y, color: ratioSelect.value === "area" ? "#c084fc" : "#38bdf8" }));
+        } else {
+          const [a1, a2, b1, b2] = ratioPts.map(toCanvas);
+          ctx.save();
+          ctx.strokeStyle = "#f59e0b";
+          ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.moveTo(a1.x, a1.y); ctx.lineTo(a2.x, a2.y); ctx.stroke();
+          ctx.strokeStyle = "#10b981";
+          ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.moveTo(b1.x, b1.y); ctx.lineTo(b2.x, b2.y); ctx.stroke();
+          ctx.restore();
+          ratioPts.forEach(drawHandle);
+        }
+      } else if (mode === "effusion") {
+        const pairs = [
+          ["M1", "M2", "#3b82f6"],
+          ["B1", "B2", "#10b981"],
+          ["G1", "G2", "#f59e0b"]
+        ];
+        pairs.forEach(([k1, k2, col]) => {
+          const p1 = toCanvas(effPts[k1]);
+          const p2 = toCanvas(effPts[k2]);
+          ctx.save();
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+          ctx.restore();
+          drawHandle(effPts[k1]);
+          drawHandle(effPts[k2]);
+        });
+      }
+
+      // Garis Kalibrasi Kuning
+      if (isCalibrating) {
+        const [c1, c2] = calibPts.map(toCanvas);
+        ctx.save();
+        ctx.strokeStyle = "#facc15";
+        ctx.lineWidth = 2.6;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath(); ctx.moveTo(c1.x, c1.y); ctx.lineTo(c2.x, c2.y); ctx.stroke();
+        ctx.restore();
+        calibPts.forEach((p) => drawHandle({ x: p.x, y: p.y, color: "#facc15" }));
+      }
+
+      // Anotasi Label
+      noteLabels.forEach((lb) => {
+        const p = toCanvas(lb);
+        ctx.save();
+        ctx.fillStyle = "#f43f5e";
+        ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.font = "bold 11px Inter, sans-serif";
+        const tw = ctx.measureText(lb.text).width + 12;
+        ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+        ctx.fillRect(p.x + 8, p.y - 10, tw, 20);
+        ctx.fillStyle = "#fef08a";
+        ctx.fillText(lb.text, p.x + 14, p.y + 4);
+        ctx.restore();
+      });
+
+      // Magnifier / Loupe 2.5x saat jari sedang menyeret titik
+      if (loupePos && activeKey !== null) {
+        const lSize = 96;
+        const lx = 12, ly = 12;
+        const lcx = lx + lSize / 2, lcy = ly + lSize / 2;
+        const mag = 2.5;
+        ctx.save();
+        ctx.beginPath(); ctx.arc(lcx, lcy, lSize / 2, 0, Math.PI * 2); ctx.clip();
+        ctx.fillStyle = "#020617";
+        ctx.fillRect(lx, ly, lSize, lSize);
+        const lRect = {
+          x: lcx - loupePos.nx * drawRect.w * mag,
+          y: lcy - loupePos.ny * drawRect.h * mag,
+          w: drawRect.w * mag,
+          h: drawRect.h * mag
+        };
+        drawTransformedImage(ctx, lRect);
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(lcx - 8, lcy); ctx.lineTo(lcx + 8, lcy);
+        ctx.moveTo(lcx, lcy - 8); ctx.lineTo(lcx, lcy + 8);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.save();
+        ctx.strokeStyle = "rgba(255,255,255,0.9)";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(lcx, lcy, lSize / 2, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    function calculate() {
+      const sx = img ? img.width : 1000;
+      const sy = img ? img.height : 1000;
+
+      if (mode === "ctr") {
+        const idW = Math.max(1e-4, Math.abs(ctrPts.TR.x - ctrPts.TL.x) * sx);
+        const mrd = Math.abs(ctrPts.MID.x - ctrPts.HR.x) * sx;
+        const mld = Math.abs(ctrPts.HL.x - ctrPts.MID.x) * sx;
+        const ratio = (mrd + mld) / idW;
+        const pct = ratio * 100;
+        let gr = "Normal (≤ 50%)";
+        if (pct > 60) gr = "Kardiomegali Berat (Grade 3 / Severe, > 60%)";
+        else if (pct >= 56) gr = "Kardiomegali Sedang (Grade 2 / Moderate, 56–60%)";
+        else if (pct >= 51) gr = "Kardiomegali Ringan (Grade 1 / Mild, 51–55%)";
+
+        const mmInfo = mmPerPx ? ` | Jantung ${(((mrd + mld) * mmPerPx) / 10).toFixed(1)} cm / Toraks ${((idW * mmPerPx) / 10).toFixed(1)} cm` : "";
+        resultMain.textContent = `CTR: ${pct.toFixed(1)}% (${ratio.toFixed(2)})`;
+        resultSub.textContent = gr + mmInfo;
+        lastRisText = `CTR: ${pct.toFixed(1)}% (rasio ${ratio.toFixed(2)}) — ${gr}.${mmInfo}`;
+        return;
+      }
+
+      if (mode === "effusion") {
+        if (mmPerPx) {
+          const distCm = (k1, k2) => {
+            const dx = (effPts[k2].x - effPts[k1].x) * sx;
+            const dy = (effPts[k2].y - effPts[k1].y) * sy;
+            return (Math.hypot(dx, dy) * mmPerPx) / 10;
+          };
+          effMen.value = distCm("M1", "M2").toFixed(1);
+          effBasal.value = distCm("B1", "B2").toFixed(1);
+          effGap.value = distCm("G1", "G2").toFixed(1);
+        }
+        const hMen = parseFloat(effMen.value) || 0;
+        const wBas = parseFloat(effBasal.value) || 0;
+        const hGap = parseFloat(effGap.value) || 0;
+        const estMl = Math.max(50, hMen * wBas * Math.max(1, hGap) * 2.5);
+        let kat = "Minimal / Ringan (<250 mL)";
+        if (estMl >= 500) kat = "Besar / Masif (≥500 mL)";
+        else if (estMl >= 250) kat = "Sedang (250–500 mL)";
+
+        resultMain.textContent = `Efusi ≈ ${estMl.toFixed(0)} mL`;
+        resultSub.textContent = `Kategori: ${kat} (Foto Toraks tegak).`;
+        lastRisText = `Estimasi volume efusi pleura Foto Toraks: ±${estMl.toFixed(0)} mL (tinggi meniskus ${hMen.toFixed(1)} cm — ${kat}).`;
+        return;
+      }
+
+      // Mode Rasio / Sudut / Area / Polyline
+      const k = ratioSelect.value;
+      if (k === "circle") {
+        const rPx = Math.hypot((circlePts[1].x - circlePts[0].x) * sx, (circlePts[1].y - circlePts[0].y) * sy);
+        const dPx = rPx * 2;
+        const areaPx = Math.PI * rPx * rPx;
+        if (mmPerPx) {
+          const dCm = (dPx * mmPerPx) / 10;
+          const areaCm2 = (areaPx * mmPerPx * mmPerPx) / 100;
+          resultMain.textContent = `Lingkaran: Ø ${dCm.toFixed(2)} cm`;
+          resultSub.textContent = `Luas: ${areaCm2.toFixed(2)} cm² (terkalibrasi).`;
+          lastRisText = `Pengukuran lingkaran: diameter ${dCm.toFixed(2)} cm, luas ${areaCm2.toFixed(2)} cm².`;
+        } else {
+          resultMain.textContent = `Lingkaran: Ø ${dPx.toFixed(0)} px`;
+          resultSub.textContent = `Luas: ${areaPx.toFixed(0)} px² — ketuk 'Kalibrasi Skala' untuk cm & cm².`;
+          lastRisText = `Pengukuran lingkaran: diameter ${dPx.toFixed(0)} px, luas ${areaPx.toFixed(0)} px² (belum terkalibrasi).`;
+        }
+        return;
+      }
+
+      if (k === "ellipse") {
+        const aPx = Math.hypot((ellipsePts[1].x - ellipsePts[0].x) * sx, (ellipsePts[1].y - ellipsePts[0].y) * sy);
+        const bPx = Math.hypot((ellipsePts[2].x - ellipsePts[0].x) * sx, (ellipsePts[2].y - ellipsePts[0].y) * sy);
+        const areaPx = Math.PI * aPx * bPx;
+        if (mmPerPx) {
+          const daCm = (2 * aPx * mmPerPx) / 10;
+          const dbCm = (2 * bPx * mmPerPx) / 10;
+          const areaCm2 = (areaPx * mmPerPx * mmPerPx) / 100;
+          resultMain.textContent = `Elips: ${areaCm2.toFixed(2)} cm²`;
+          resultSub.textContent = `Dimensi: ${daCm.toFixed(2)} × ${dbCm.toFixed(2)} cm (terkalibrasi).`;
+          lastRisText = `Pengukuran elips: ${daCm.toFixed(2)} × ${dbCm.toFixed(2)} cm, luas ${areaCm2.toFixed(2)} cm².`;
+        } else {
+          resultMain.textContent = `Elips: ${areaPx.toFixed(0)} px²`;
+          resultSub.textContent = `Dimensi: ${(2 * aPx).toFixed(0)} × ${(2 * bPx).toFixed(0)} px — kalibrasi untuk cm².`;
+          lastRisText = `Pengukuran elips: ${(2 * aPx).toFixed(0)} × ${(2 * bPx).toFixed(0)} px, luas ${areaPx.toFixed(0)} px² (belum terkalibrasi).`;
+        }
+        return;
+      }
+
+      if (k === "area") {
+        let area2 = 0;
+        for (let i = 0; i < polyPts.length; i++) {
+          const p1 = polyPts[i];
+          const p2 = polyPts[(i + 1) % polyPts.length];
+          area2 += (p1.x * sx) * (p2.y * sy) - (p2.x * sx) * (p1.y * sy);
+        }
+        const areaPx = Math.abs(area2) / 2;
+        if (mmPerPx) {
+          const areaCm2 = (areaPx * mmPerPx * mmPerPx) / 100;
+          resultMain.textContent = `Luas Area: ${areaCm2.toFixed(2)} cm²`;
+          resultSub.textContent = `${polyPts.length} titik polygon (terkalibrasi).`;
+          lastRisText = `Pengukuran luas area (${polyPts.length} titik): ${areaCm2.toFixed(2)} cm².`;
+        } else {
+          resultMain.textContent = `Luas: ${areaPx.toFixed(0)} px²`;
+          resultSub.textContent = `${polyPts.length} titik — ketuk 'Kalibrasi Skala' untuk konversi cm².`;
+          lastRisText = `Pengukuran luas area (${polyPts.length} titik): ${areaPx.toFixed(0)} px² (belum terkalibrasi).`;
+        }
+        return;
+      }
+
+      if (k === "polyline") {
+        let totalPx = 0;
+        for (let i = 0; i < polyPts.length - 1; i++) {
+          totalPx += Math.hypot((polyPts[i + 1].x - polyPts[i].x) * sx, (polyPts[i + 1].y - polyPts[i].y) * sy);
+        }
+        if (mmPerPx) {
+          const mm = totalPx * mmPerPx;
+          resultMain.textContent = `Panjang: ${mm.toFixed(1)} mm (${(mm / 10).toFixed(2)} cm)`;
+          resultSub.textContent = `Penggaris belok (${polyPts.length} titik, terkalibrasi).`;
+          lastRisText = `Panjang lengkung (polyline ${polyPts.length} titik): ${mm.toFixed(1)} mm (${(mm / 10).toFixed(2)} cm).`;
+        } else {
+          resultMain.textContent = `Panjang: ${totalPx.toFixed(0)} px`;
+          resultSub.textContent = `${polyPts.length} titik — ketuk 'Kalibrasi Skala' untuk mm/cm.`;
+          lastRisText = `Panjang lengkung (polyline ${polyPts.length} titik): ${totalPx.toFixed(0)} px (belum terkalibrasi).`;
+        }
+        return;
+      }
+
+      const dAx = (ratioPts[1].x - ratioPts[0].x) * sx;
+      const dAy = (ratioPts[1].y - ratioPts[0].y) * sy;
+      const dBx = (ratioPts[3].x - ratioPts[2].x) * sx;
+      const dBy = (ratioPts[3].y - ratioPts[2].y) * sy;
+      const lenA = Math.hypot(dAx, dAy);
+      const lenB = Math.max(1e-4, Math.hypot(dBx, dBy));
+      const r = lenA / lenB;
+      const abMm = mmPerPx ? ` [A=${(lenA * mmPerPx).toFixed(1)} mm, B=${(lenB * mmPerPx).toFixed(1)} mm]` : "";
+
+      if (["cobb", "angle", "bohler", "gissane", "hva", "ima", "cervical", "acetabular"].includes(k)) {
+        const dot = dAx * dBx + dAy * dBy;
+        const cosT = Math.min(1, Math.max(-1, Math.abs(dot) / Math.max(1e-4, lenA * lenB)));
+        const deg = (Math.acos(cosT) * 180) / Math.PI;
+        if (k === "cobb") {
+          const gr = deg < 10 ? "Normal (<10°)" : (deg < 25 ? "Skoliosis Ringan (10–25°)" : (deg <= 40 ? "Skoliosis Sedang (25–40°)" : "Skoliosis Berat (>40°)"));
+          resultMain.textContent = `Cobb Angle: ${deg.toFixed(1)}°`;
+          resultSub.textContent = gr + abMm;
+          lastRisText = `Cobb Angle: ${deg.toFixed(1)}° — ${gr}.${abMm}`;
+        } else if (k === "bohler") {
+          const st = (deg >= 20 && deg <= 40) ? "Normal (20–40°)" : "Abnormal (<20° curiga fraktur kompresi kalkaneus)";
+          resultMain.textContent = `Böhler: ${deg.toFixed(1)}°`;
+          resultSub.textContent = st + abMm;
+          lastRisText = `Böhler Angle: ${deg.toFixed(1)}° — ${st}.${abMm}`;
+        } else if (k === "gissane") {
+          const st = (deg >= 120 && deg <= 145) ? "Normal (120–145°)" : "Abnormal (>145° curiga fraktur intraartikular)";
+          resultMain.textContent = `Gissane: ${deg.toFixed(1)}°`;
+          resultSub.textContent = st + abMm;
+          lastRisText = `Gissane Angle: ${deg.toFixed(1)}° — ${st}.${abMm}`;
+        } else if (k === "hva") {
+          const st = deg < 15 ? "Normal (<15°)" : (deg < 30 ? "Ringan (15–30°)" : (deg <= 40 ? "Sedang (30–40°)" : "Berat (>40°)"));
+          resultMain.textContent = `HVA: ${deg.toFixed(1)}°`;
+          resultSub.textContent = st + abMm;
+          lastRisText = `Hallux Valgus Angle (HVA): ${deg.toFixed(1)}° — ${st}.${abMm}`;
+        } else if (k === "ima") {
+          const st = deg < 9 ? "Normal (<9°)" : (deg < 13 ? "Ringan (9–13°)" : "Sedang–Berat (≥13°)");
+          resultMain.textContent = `IMA: ${deg.toFixed(1)}°`;
+          resultSub.textContent = st + abMm;
+          lastRisText = `Intermetatarsal Angle (IMA): ${deg.toFixed(1)}° — ${st}.${abMm}`;
+        } else {
+          const lblMap = { angle: "Sudut", cervical: "Lordosis / Ferguson", acetabular: "Acetabular / Pelvic Tilt" };
+          resultMain.textContent = `${lblMap[k] || "Sudut"}: ${deg.toFixed(1)}°`;
+          resultSub.textContent = "Sudut antara Garis A & Garis B." + abMm;
+          lastRisText = `${lblMap[k] || "Sudut"}: ${deg.toFixed(1)}°.${abMm}`;
+        }
+        return;
+      }
+
+      if (k === "evans") {
+        const st = r >= 0.3 ? "Mendukung ventrikulomegali/hidrosefalus (≥0.30)" : "Normal (<0.30)";
+        resultMain.textContent = `Evans Index: ${r.toFixed(2)}`;
+        resultSub.textContent = st + abMm;
+        lastRisText = `Evans Index: ${r.toFixed(2)} — ${st}.${abMm}`;
+      } else if (k === "meyerding") {
+        const pct = r * 100;
+        const gr = pct < 25 ? "Grade I (<25%)" : (pct < 50 ? "Grade II (25–50%)" : (pct < 75 ? "Grade III (50–75%)" : "Grade IV–V (≥75%)"));
+        resultMain.textContent = `Slip: ${pct.toFixed(1)}% (${gr})`;
+        resultSub.textContent = "Meyerding Grading." + abMm;
+        lastRisText = `Spondylolisthesis ${pct.toFixed(1)}% — Meyerding ${gr}.${abMm}`;
+      } else if (k === "genant") {
+        const loss = Math.max(0, (1 - r) * 100);
+        const gr = loss < 20 ? "Normal (<20%)" : (loss < 25 ? "Grade 1 (20–25%)" : (loss <= 40 ? "Grade 2 (25–40%)" : "Grade 3 (>40%)"));
+        resultMain.textContent = `Kompresi: ${loss.toFixed(1)}%`;
+        resultSub.textContent = gr + abMm;
+        lastRisText = `Kompresi vertebra ${loss.toFixed(1)}% — Genant ${gr}.${abMm}`;
+      } else if (k === "insall") {
+        const st = r < 0.8 ? "Patella Baja (<0.8)" : (r > 1.2 ? "Patella Alta (>1.2)" : "Normal (0.8–1.2)");
+        resultMain.textContent = `ISR: ${r.toFixed(2)}`;
+        resultSub.textContent = st + abMm;
+        lastRisText = `Insall-Salvati Ratio: ${r.toFixed(2)} — ${st}.${abMm}`;
+      } else if (k === "torg") {
+        const st = r < 0.8 ? "Stenosis kanalis servikalis (<0.80)" : "Normal (≥0.80)";
+        resultMain.textContent = `Torg-Pavlov: ${r.toFixed(2)}`;
+        resultSub.textContent = st + abMm;
+        lastRisText = `Torg-Pavlov Ratio: ${r.toFixed(2)} — ${st}.${abMm}`;
+      } else if (k === "icd_itd") {
+        const st = r > 1.2 ? "Risiko tinggi herniasi unkal (>1.20)" : "Risiko rendah / normal (≤1.20)";
+        resultMain.textContent = `ICD/ITD: ${r.toFixed(2)}`;
+        resultSub.textContent = st + abMm;
+        lastRisText = `Rasio ICD/ITD: ${r.toFixed(2)} — ${st}.${abMm}`;
+      } else if (k === "ptx_light") {
+        const ratio = Math.min(1, Math.max(0, r));
+        const pct = (1 - ratio * ratio * ratio) * 100;
+        const kat = pct < 20 ? "Kecil (<20%)" : "Sedang–Besar (≥20%)";
+        resultMain.textContent = `Pneumotoraks: ±${pct.toFixed(1)}%`;
+        resultSub.textContent = `Light Index — ${kat}${abMm}`;
+        lastRisText = `Estimasi pneumotoraks (Light Index): ±${pct.toFixed(1)}% (${kat}).${abMm}`;
+      } else if (k === "lung_hw") {
+        const st = r > 1.0 ? "Mendukung hiperinflasi / emfisema (>1.0)" : "Normal (≤1.0)";
+        resultMain.textContent = `H/W Paru: ${r.toFixed(2)}`;
+        resultSub.textContent = st + abMm;
+        lastRisText = `Rasio Tinggi/Lebar Paru (H/W): ${r.toFixed(2)} — ${st}.${abMm}`;
+      }
+    }
+
+    // Interaksi Sentuh / Mouse / Pinch-to-Zoom
+    canvas.addEventListener("pointerdown", (e) => {
+      if (!img) return;
+      const pos = getCanvasPos(e);
+      if (isNoteMode) {
+        const n = toNorm(pos.x, pos.y);
+        const txt = (noteTextInput.value || "Lesi").trim();
+        noteLabels.push({ x: n.x, y: n.y, text: txt });
+        render();
+        return;
+      }
+      activePointers.set(e.pointerId, pos);
+      if (activePointers.size === 2) {
+        const [p1, p2] = Array.from(activePointers.values());
+        pinchStartDist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+        pinchStartZoom = zoom;
+        activeKey = null;
+        return;
+      }
+
+      let bestKey = null;
+      let bestDist = 28;
+      if (isCalibrating) {
+        calibPts.forEach((pt, idx) => {
+          const cp = toCanvas(pt);
+          const d = Math.hypot(pos.x - cp.x, pos.y - cp.y);
+          if (d < bestDist) { bestDist = d; bestKey = `calib_${idx}`; }
+        });
+      } else if (mode === "ctr") {
+        Object.entries(ctrPts).forEach(([key, pt]) => {
+          const cp = toCanvas(pt);
+          const d = Math.hypot(pos.x - cp.x, pos.y - cp.y);
+          if (d < bestDist) { bestDist = d; bestKey = key; }
+        });
+      } else if (mode === "effusion") {
+        Object.entries(effPts).forEach(([key, pt]) => {
+          const cp = toCanvas(pt);
+          const d = Math.hypot(pos.x - cp.x, pos.y - cp.y);
+          if (d < bestDist) { bestDist = d; bestKey = `eff_${key}`; }
+        });
+      } else {
+        const ptsArr =
+          ratioSelect.value === "circle"
+            ? circlePts
+            : ratioSelect.value === "ellipse"
+            ? ellipsePts
+            : (ratioSelect.value === "polyline" || ratioSelect.value === "area")
+            ? polyPts
+            : ratioPts;
+        ptsArr.forEach((pt, idx) => {
+          const cp = toCanvas(pt);
+          const d = Math.hypot(pos.x - cp.x, pos.y - cp.y);
+          if (d < bestDist) { bestDist = d; bestKey = idx; }
+        });
+      }
+
+      if (bestKey !== null) {
+        activeKey = bestKey;
+        const n = toNorm(pos.x, pos.y);
+        loupePos = { cx: pos.x, cy: pos.y, nx: n.x, ny: n.y };
+        render();
+      } else if (zoom > 1.0) {
+        isPanning = true;
+        panStart = { x: pos.x - panX, y: pos.y - panY };
+      }
+    });
+
+    canvas.addEventListener("pointermove", (e) => {
+      if (!img || !activePointers.has(e.pointerId)) return;
+      const pos = getCanvasPos(e);
+      activePointers.set(e.pointerId, pos);
+
+      if (activePointers.size === 2 && pinchStartDist > 10) {
+        const [p1, p2] = Array.from(activePointers.values());
+        const d = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+        zoom = Math.min(5, Math.max(1, pinchStartZoom * (d / pinchStartDist)));
+        render();
+        return;
+      }
+
+      if (isPanning) {
+        panX = pos.x - panStart.x;
+        panY = pos.y - panStart.y;
+        render();
+        return;
+      }
+
+      if (activeKey === null) return;
+      const n = toNorm(pos.x, pos.y);
+      loupePos = { cx: pos.x, cy: pos.y, nx: n.x, ny: n.y };
+
+      if (typeof activeKey === "string" && activeKey.startsWith("calib_")) {
+        const idx = parseInt(activeKey.split("_")[1], 10);
+        calibPts[idx].x = n.x;
+        calibPts[idx].y = n.y;
+      } else if (typeof activeKey === "string" && activeKey.startsWith("eff_")) {
+        const ek = activeKey.slice(4);
+        effPts[ek].x = n.x;
+        effPts[ek].y = n.y;
+      } else if (mode === "ctr") {
+        ctrPts[activeKey].x = n.x;
+        ctrPts[activeKey].y = n.y;
+        if (activeKey === "TL") ctrPts.TR.y = n.y;
+        if (activeKey === "TR") ctrPts.TL.y = n.y;
+      } else {
+        if (ratioSelect.value === "circle") {
+          circlePts[activeKey].x = n.x;
+          circlePts[activeKey].y = n.y;
+        } else if (ratioSelect.value === "ellipse") {
+          ellipsePts[activeKey].x = n.x;
+          ellipsePts[activeKey].y = n.y;
+        } else if (ratioSelect.value === "polyline" || ratioSelect.value === "area") {
+          polyPts[activeKey].x = n.x;
+          polyPts[activeKey].y = n.y;
+        } else {
+          ratioPts[activeKey].x = n.x;
+          ratioPts[activeKey].y = n.y;
+        }
+      }
+      calculate();
+      render();
+    });
+
+    function endPointer(e) {
+      activePointers.delete(e.pointerId);
+      if (activePointers.size < 2) pinchStartDist = 0;
+      activeKey = null;
+      isPanning = false;
+      loupePos = null;
+      render();
+    }
+    canvas.addEventListener("pointerup", endPointer);
+    canvas.addEventListener("pointercancel", endPointer);
+
+    canvas.addEventListener("wheel", (e) => {
+      if (!img) return;
+      e.preventDefault();
+      zoom = Math.min(5, Math.max(1, zoom + (e.deltaY < 0 ? 0.25 : -0.25)));
+      if (zoom === 1) { panX = 0; panY = 0; }
+      render();
+    }, { passive: false });
+
+    // Salin ke Clipboard
+    btnCopyRis.addEventListener("click", () => {
+      if (!lastRisText) return;
+      const labelNotes = noteLabels.map((lb) => lb.text).filter(Boolean);
+      const inputNote = (noteTextInput.value || "").trim();
+      let combinedNote = "";
+      if (labelNotes.length > 0) {
+        combinedNote = ` | Catatan/Label: ${[...new Set(labelNotes)].join(", ")}`;
+      } else if (inputNote && inputNote !== "Lesi") {
+        combinedNote = ` | Catatan: ${inputNote}`;
+      }
+      const ta = document.createElement("textarea");
+      ta.value = lastRisText + combinedNote;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        toastMsg.classList.remove("hidden");
+        setTimeout(() => toastMsg.classList.add("hidden"), 1800);
+      } catch (e) {}
+      document.body.removeChild(ta);
+    });
+
+    // Simpan Foto Beranotasi (PNG)
+    btnSavePng.addEventListener("click", () => {
+      if (!img) return;
+      const out = document.createElement("canvas");
+      out.width = canvas.width;
+      out.height = canvas.height;
+      const octx = out.getContext("2d");
+      octx.drawImage(canvas, 0, 0);
+
+      const labelNotes = noteLabels.map((lb) => lb.text).filter(Boolean);
+      const inputNote = (noteTextInput.value || "").trim();
+      const extraNote = labelNotes.length > 0
+        ? `  |  ${[...new Set(labelNotes)].join(", ")}`
+        : (inputNote && inputNote !== "Lesi" ? `  |  ${inputNote}` : "");
+      const label = `${resultMain.textContent}  |  ${resultSub.textContent}${extraNote}`;
+      const pad = 16;
+      octx.font = "bold 20px Inter, sans-serif";
+      const boxH = 44;
+      octx.fillStyle = "rgba(15, 23, 42, 0.88)";
+      octx.fillRect(pad, out.height - boxH - pad, Math.min(out.width - pad * 2, octx.measureText(label).width + 28), boxH);
+      octx.fillStyle = "#f8fafc";
+      octx.fillText(label, pad + 14, out.height - pad - 15, out.width - pad * 2 - 28);
+
+      const link = document.createElement("a");
+      link.download = `SobatRadiologist_${Date.now()}.png`;
+      link.href = out.toDataURL("image/png");
+      link.click();
+    });
+
+    resizeCanvas();
+  </script>
+</body>
+</html>
